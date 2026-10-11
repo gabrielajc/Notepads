@@ -8,14 +8,29 @@ namespace Notepads.Core.SessionDataModels
     using System;
     using System.Collections.Generic;
 
+    // Representa o estado global de uma sessão do Notepads no formato da versão 1.
+    // SessionManager serializa este objeto como JSON ao salvar a sessão e o recria
+    // por desserialização ao iniciar o aplicativo. Esta classe apenas descreve os
+    // dados; ela não executa a leitura nem a gravação em disco.
+    // "internal" limita o uso ao próprio assembly e "sealed" impede herança.
     internal sealed class NotepadsSessionDataV1
     {
+        // Identifica a versão do formato dos dados. O SessionManager consulta este
+        // valor antes de desserializar, permitindo tratar formatos futuros de modo
+        // diferente sem interpretar dados incompatíveis como se fossem da versão 1.
         public int Version { get; set; } = 1;
 
+        // Guarda o identificador único (Guid) da aba selecionada. Na restauração,
+        // esse valor permite reabrir todas as abas e ativar a que estava em foco.
         public Guid SelectedTextEditor { get; set; }
 
+        // Guarda a posição horizontal da faixa de abas para restaurar a mesma área
+        // visível quando existem mais abas do que o espaço disponível na janela.
         public double TabScrollViewerHorizontalOffset { get; set; } = 0;
 
+        // Contém os dados individuais dos editores/abas, mantendo a ordem da sessão.
+        // A lista já nasce vazia para que o SessionManager possa adicionar itens sem
+        // precisar verificar ou inicializar uma referência nula.
         public List<TextEditorSessionDataV1> TextEditors { get; set; } = new List<TextEditorSessionDataV1>();
     }
 }
