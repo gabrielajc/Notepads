@@ -1,0 +1,21 @@
+name: Autosave regression tests
+
+on:
+  push:
+    branches: [main, feature/auto-save]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  session-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Run production session manager regression scenarios
+        run: dotnet run --project tests/Notepads.SessionTests --configuration Release

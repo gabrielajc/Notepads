@@ -35,6 +35,7 @@ So here comes the “Notepads” 🎉 (s stands for Sets).
 * Built-in Markdown live preview.
 * Built-in diff viewer (preview your changes).
 * Session snapshot and multi-instances.
+* Crash-resistant autosave and recoverable stored notes. See [autosave behavior and validation](AUTOSAVE.md).
 
 ![Screenshot Dark](ScreenShots/1.png?raw=true "Dark")
 ![Screenshot Markdown](ScreenShots/2.png?raw=true "Markdown")

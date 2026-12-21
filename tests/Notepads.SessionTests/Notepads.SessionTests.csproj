@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>CS0067</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Notepads/Core/SessionManager.cs" Link="Production/SessionManager.cs" />
+    <Compile Include="../../src/Notepads/Core/ISessionManager.cs" Link="Production/ISessionManager.cs" />
+    <Compile Include="../../src/Notepads/Core/SessionDataModels/*.cs" Link="Production/%(Filename).cs" />
+    <Compile Include="../../src/Notepads/Utilities/SessionUtility.cs" Link="Production/SessionUtility.cs" />
+    <Compile Include="../../src/Notepads/Models/TextFile.cs" Link="Production/TextFile.cs" />
+    <Compile Include="../../src/Notepads/Controls/TextEditor/TextEditorStateMetaData.cs" Link="Production/TextEditorStateMetaData.cs" />
+  </ItemGroup>
+</Project>
