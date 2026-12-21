@@ -46,3 +46,9 @@ Manual recovery checks:
 3. Close a non-empty tab with **Keep**, reopen it from **Stored notes**, and verify its content.
 4. Delete a stored note, restart the app, and verify that it does not return.
 5. Modify an existing file, close its tab with **Keep**, and verify that the original file on disk was not changed.
+
+## Verified results
+
+The Release x64 native build completed successfully. All 14 regression scenarios passed in Debug and Release configurations of the test runner. The build reports existing MSB3277 assembly-version conflict warnings for System.Security dependencies.
+
+Windows functional checks confirmed that text reaches the private backup files, Keep removes a tab and retains its content, Stored notes reopens that content, closing the window restores both tabs on the next launch, and forcibly terminating the development process restores the saved text and selected tab on relaunch. The development application was left open for interactive verification. Physical power interruption has not been tested.
