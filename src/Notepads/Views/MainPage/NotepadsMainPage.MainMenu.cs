@@ -15,7 +15,10 @@ namespace Notepads.Views.MainPage
     using Windows.UI.Xaml.Controls;
     using Windows.UI.Xaml.Controls.Primitives;
     using Windows.UI.Xaml.Media;
+    using Notepads.Controls.Dialog;
+    using Notepads.Core.SessionDataModels;
     using Notepads.Services;
+    using Notepads.Utilities;
 
     public sealed partial class NotepadsMainPage
     {
@@ -29,6 +32,7 @@ namespace Notepads.Views.MainPage
             MenuSaveButton.Click += async (sender, args) => await SaveAsync(NotepadsCore.GetSelectedTextEditor(), saveAs: false);
             MenuSaveAsButton.Click += async (sender, args) => await SaveAsync(NotepadsCore.GetSelectedTextEditor(), saveAs: true);
             MenuSaveAllButton.Click += async (sender, args) => await SaveAllAsync(NotepadsCore.GetAllTextEditors());
+            MenuStoredNotesButton.Click += async (sender, args) => await ShowStoredNotesDialogAsync();
             MenuFindButton.Click += (sender, args) => NotepadsCore.GetSelectedTextEditor()?.ShowFindAndReplaceControl(showReplaceBar: false);
             MenuReplaceButton.Click += (sender, args) => NotepadsCore.GetSelectedTextEditor()?.ShowFindAndReplaceControl(showReplaceBar: true);
             MenuFullScreenButton.Click += (sender, args) => EnterExitFullScreenMode();
@@ -109,6 +113,102 @@ namespace Notepads.Views.MainPage
                     ? "App_ExitCompactOverlayMode_Text"
                     : "App_EnterCompactOverlayMode_Text");
             MenuSaveAllButton.IsEnabled = NotepadsCore.HaveUnsavedTextEditor();
+            MenuStoredNotesButton.IsEnabled = AppSettingsService.IsSessionSnapshotEnabled && SessionManager.GetArchivedNotes().Count > 0;
+        }
+
+        private async Task ShowStoredNotesDialogAsync()
+        {
+            IReadOnlyList<ArchivedNoteInfo> archivedNotes = SessionManager.GetArchivedNotes();
+            var dialog = new NotepadsDialog
+            {
+                Title = _resourceLoader.GetString("ArchivedNotesDialog_Title"),
+                CloseButtonText = _resourceLoader.GetString("ArchivedNotesDialog_Close"),
+            };
+
+            if (archivedNotes.Count == 0)
+            {
+                dialog.Content = new TextBlock
+                {
+                    Text = _resourceLoader.GetString("ArchivedNotesDialog_Empty"),
+                    TextWrapping = TextWrapping.Wrap,
+                };
+                await DialogManager.OpenDialogAsync(dialog, awaitPreviousDialog: true);
+                return;
+            }
+
+            var notesList = new ListView
+            {
+                SelectionMode = ListViewSelectionMode.Single,
+                MinWidth = 360,
+                MaxHeight = 360,
+            };
+
+            foreach (ArchivedNoteInfo note in archivedNotes)
+            {
+                notesList.Items.Add(new ListViewItem
+                {
+                    Content = $"{note.DisplayName} — {note.ArchivedAtUtc.ToLocalTime():g}",
+                    Tag = note.Id,
+                });
+            }
+
+            notesList.SelectedIndex = 0;
+            dialog.Content = new StackPanel
+            {
+                Spacing = 8,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = _resourceLoader.GetString("ArchivedNotesDialog_Instructions"),
+                        TextWrapping = TextWrapping.Wrap,
+                    },
+                    notesList,
+                },
+            };
+            dialog.PrimaryButtonText = _resourceLoader.GetString("ArchivedNotesDialog_Reopen");
+            dialog.SecondaryButtonText = _resourceLoader.GetString("ArchivedNotesDialog_Delete");
+            dialog.DefaultButton = ContentDialogButton.Primary;
+
+            dialog.PrimaryButtonClick += async (sender, args) =>
+            {
+                ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+                try
+                {
+                    if (!(notesList.SelectedItem is ListViewItem selectedItem) ||
+                        !(selectedItem.Tag is System.Guid noteId) ||
+                        !await SessionManager.RestoreArchivedTextEditorAsync(noteId))
+                    {
+                        args.Cancel = true;
+                        NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                    }
+                }
+                finally
+                {
+                    deferral.Complete();
+                }
+            };
+
+            dialog.SecondaryButtonClick += async (sender, args) =>
+            {
+                ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+                try
+                {
+                    if (!(notesList.SelectedItem is ListViewItem selectedItem) ||
+                        !(selectedItem.Tag is System.Guid noteId) ||
+                        !await SessionManager.PermanentlyDeleteArchivedTextEditorAsync(noteId))
+                    {
+                        args.Cancel = true;
+                        NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                    }
+                }
+                finally
+                {
+                    deferral.Complete();
+                }
+            };
+
+            await DialogManager.OpenDialogAsync(dialog, awaitPreviousDialog: true);
         }
 
         private async Task BuildOpenRecentButtonSubItemsAsync()

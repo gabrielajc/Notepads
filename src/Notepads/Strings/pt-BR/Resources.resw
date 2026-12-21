@@ -709,4 +709,17 @@
     <value>Aviso</value>
     <comment>SessionCorruptionErrorDialog: "Title" display text.</comment>
   </data>
+  <data name="MainMenu_Button_StoredNotes.Text" xml:space="preserve"><value>Notas guardadas</value></data>
+  <data name="SetCloseAutosaveDialog_Title" xml:space="preserve"><value>Fechar esta aba?</value></data>
+  <data name="SetCloseAutosaveDialog_Content" xml:space="preserve"><value>Guardar "{0}" em Notas guardadas ou excluir permanentemente seus dados de salvamento automático? Isso não exclui um arquivo original do disco.</value></data>
+  <data name="SetCloseAutosaveDialog_PrimaryButtonText" xml:space="preserve"><value>Guardar</value></data>
+  <data name="SetCloseAutosaveDialog_SecondaryButtonText" xml:space="preserve"><value>Excluir</value></data>
+  <data name="SetCloseAutosaveDialog_CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="ArchivedNotesDialog_Title" xml:space="preserve"><value>Notas guardadas</value></data>
+  <data name="ArchivedNotesDialog_Empty" xml:space="preserve"><value>Não há notas guardadas.</value></data>
+  <data name="ArchivedNotesDialog_Instructions" xml:space="preserve"><value>Selecione uma nota para reabri-la ou excluir permanentemente seus dados de salvamento automático.</value></data>
+  <data name="ArchivedNotesDialog_Reopen" xml:space="preserve"><value>Reabrir</value></data>
+  <data name="ArchivedNotesDialog_Delete" xml:space="preserve"><value>Excluir permanentemente</value></data>
+  <data name="ArchivedNotesDialog_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Autosave_Failed" xml:space="preserve"><value>O salvamento automático falhou. A cópia completa anterior foi preservada.</value></data>
 </root>

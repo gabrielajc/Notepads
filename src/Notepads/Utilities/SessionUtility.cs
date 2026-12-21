@@ -65,7 +65,8 @@ namespace Notepads.Utilities
         public static async Task<bool> IsSessionMetaDataFileExists(string sessionMetaDataFileName)
         {
             StorageFolder localFolder = ApplicationData.Current.LocalFolder;
-            return await localFolder.FileExistsAsync(sessionMetaDataFileName);
+            return await localFolder.FileExistsAsync(sessionMetaDataFileName) ||
+                   await localFolder.FileExistsAsync(sessionMetaDataFileName + ".previous");
         }
 
         public static async Task<string> GetSerializedSessionMetaDataAsync(string sessionMetaDataFileName)
@@ -74,11 +75,30 @@ namespace Notepads.Utilities
             return await localFolder.ReadTextFromFileAsync(sessionMetaDataFileName);
         }
 
+        public static async Task<string> GetPreviousSerializedSessionMetaDataAsync(string sessionMetaDataFileName)
+        {
+            StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+            return await localFolder.ReadTextFromFileAsync(sessionMetaDataFileName + ".previous");
+        }
+
         public static async Task SaveSerializedSessionMetaDataAsync(string serializedData, string sessionMetaDataFileName)
         {
             StorageFolder localFolder = ApplicationData.Current.LocalFolder;
-            StorageFile metaDataFile = await FileSystemUtility.GetOrCreateFileAsync(localFolder, sessionMetaDataFileName);
-            await FileSystemUtility.WriteTextToFileAsync(metaDataFile, serializedData);
+            string temporaryFileName = sessionMetaDataFileName + ".tmp";
+            string previousFileName = sessionMetaDataFileName + ".previous";
+            StorageFile temporaryFile = await localFolder.CreateFileAsync(temporaryFileName, CreationCollisionOption.ReplaceExisting);
+            await FileSystemUtility.WriteTextToFileAsync(temporaryFile, serializedData);
+
+            StorageFile currentFile = await TryGetFileAsync(localFolder, sessionMetaDataFileName);
+            if (currentFile != null)
+            {
+                await currentFile.CopyAsync(localFolder, previousFileName, NameCollisionOption.ReplaceExisting);
+                await temporaryFile.MoveAndReplaceAsync(currentFile);
+            }
+            else
+            {
+                await temporaryFile.RenameAsync(sessionMetaDataFileName, NameCollisionOption.ReplaceExisting);
+            }
         }
 
         public static async Task DeleteSerializedSessionMetaDataAsync(string sessionMetaDataFileName)
@@ -100,12 +120,36 @@ namespace Notepads.Utilities
             {
                 await sessionDataFile.DeleteAsync();
             }
+
+            StorageFile previousSessionDataFile = await TryGetFileAsync(localFolder, sessionMetaDataFileName + ".previous");
+            if (previousSessionDataFile != null)
+            {
+                await previousSessionDataFile.DeleteAsync();
+            }
+
+            StorageFile temporarySessionDataFile = await TryGetFileAsync(localFolder, sessionMetaDataFileName + ".tmp");
+            if (temporarySessionDataFile != null)
+            {
+                await temporarySessionDataFile.DeleteAsync();
+            }
         }
 
         public static async Task<StorageFile> CreateNewFileInBackupFolderAsync(string fileName, CreationCollisionOption collisionOption, string backupFolderName)
         {
             StorageFolder backupFolder = await GetBackupFolderAsync(backupFolderName);
             return await backupFolder.CreateFileAsync(fileName, collisionOption);
+        }
+
+        private static async Task<StorageFile> TryGetFileAsync(StorageFolder folder, string fileName)
+        {
+            try
+            {
+                return await folder.GetFileAsync(fileName);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
     }
 }

@@ -6,7 +6,10 @@
 namespace Notepads.Core
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Notepads.Controls.TextEditor;
+    using Notepads.Core.SessionDataModels;
 
     internal interface ISessionManager
     {
@@ -14,7 +17,17 @@ namespace Notepads.Core
 
         Task<int> LoadLastSessionAsync();
 
-        Task SaveSessionAsync(Action actionAfterSaving = null);
+        Task<bool> SaveSessionAsync(Action actionAfterSaving = null);
+
+        Task<bool> ArchiveTextEditorAsync(ITextEditor textEditor);
+
+        Task<bool> PermanentlyDeleteTextEditorAsync(ITextEditor textEditor);
+
+        Task<bool> PermanentlyDeleteArchivedTextEditorAsync(Guid textEditorId);
+
+        Task<bool> RestoreArchivedTextEditorAsync(Guid textEditorId);
+
+        IReadOnlyList<ArchivedNoteInfo> GetArchivedNotes();
 
         void StartSessionBackup(bool startImmediately = false);
 

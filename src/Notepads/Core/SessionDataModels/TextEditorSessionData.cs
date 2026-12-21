@@ -14,7 +14,11 @@ namespace Notepads.Core.SessionDataModels
 
         public string LastSavedBackupFilePath { get; set; }
 
+        public string PreviousLastSavedBackupFilePath { get; set; }
+
         public string PendingBackupFilePath { get; set; }
+
+        public string PreviousPendingBackupFilePath { get; set; }
 
         public string EditingFileFutureAccessToken { get; set; }
 

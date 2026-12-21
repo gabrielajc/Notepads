@@ -363,7 +363,9 @@ namespace Notepads.Services
                 }
                 else
                 {
-                    _isSessionSnapshotEnabled = false;
+                    // Autosave is safe by default because it writes to the app's private
+                    // session storage; explicit Save/Save As still controls user files.
+                    _isSessionSnapshotEnabled = true;
                 }
             }
         }

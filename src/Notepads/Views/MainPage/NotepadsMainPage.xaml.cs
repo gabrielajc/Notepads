@@ -321,7 +321,7 @@ namespace Notepads.Views.MainPage
             LoggingService.LogInfo($"[{nameof(NotepadsMainPage)}] Executing protocol: {uri}", consoleOnly: true);
         }
 
-        private void CoreWindow_Activated(Windows.UI.Core.CoreWindow sender, Windows.UI.Core.WindowActivatedEventArgs args)
+        private async void CoreWindow_Activated(Windows.UI.Core.CoreWindow sender, Windows.UI.Core.WindowActivatedEventArgs args)
         {
             if (args.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.Deactivated)
             {
@@ -330,13 +330,14 @@ namespace Notepads.Views.MainPage
                 if (AppSettingsService.IsSessionSnapshotEnabled)
                 {
                     SessionManager.StopSessionBackup();
+                    await SessionManager.SaveSessionAsync();
                 }
             }
             else if (args.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.PointerActivated ||
                      args.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.CodeActivated)
             {
                 LoggingService.LogInfo($"[{nameof(NotepadsMainPage)}] CoreWindow Activated.", consoleOnly: true);
-                Task.Run(() => ApplicationSettingsStore.Write(SettingsKey.ActiveInstanceIdStr, App.InstanceId.ToString()));
+                _ = Task.Run(() => ApplicationSettingsStore.Write(SettingsKey.ActiveInstanceIdStr, App.InstanceId.ToString()));
                 NotepadsCore.GetSelectedTextEditor()?.StartCheckingFileStatusPeriodically();
                 if (AppSettingsService.IsSessionSnapshotEnabled)
                 {
@@ -376,8 +377,18 @@ namespace Notepads.Views.MainPage
             if (AppSettingsService.IsSessionSnapshotEnabled)
             {
                 // Save session before app exit
-                await SessionManager.SaveSessionAsync(() => { SessionManager.IsBackupEnabled = false; });
-                App.InstanceHandlerMutex?.Dispose();
+                bool saved = await SessionManager.SaveSessionAsync();
+                if (saved)
+                {
+                    SessionManager.IsBackupEnabled = false;
+                    SessionManager.StopSessionBackup();
+                    App.InstanceHandlerMutex?.Dispose();
+                }
+                else
+                {
+                    e.Handled = true;
+                    NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                }
                 deferral.Complete();
                 return;
             }
@@ -454,9 +465,9 @@ namespace Notepads.Views.MainPage
             }
         }
 
-        private async void OnSessionBackupAndRestoreOptionChanged(object sender, bool isSessionBackupAndRestoreEnabled)
+        private void OnSessionBackupAndRestoreOptionChanged(object sender, bool isSessionBackupAndRestoreEnabled)
         {
-            await Dispatcher.CallOnUIThreadAsync(async () =>
+            _ = Dispatcher.CallOnUIThreadAsync(() =>
             {
                 if (isSessionBackupAndRestoreEnabled)
                 {
@@ -467,7 +478,7 @@ namespace Notepads.Views.MainPage
                 {
                     SessionManager.IsBackupEnabled = false;
                     SessionManager.StopSessionBackup();
-                    await SessionManager.ClearSessionDataAsync();
+                    // Disabling future snapshots preserves notes already kept on disk.
                 }
             });
         }
@@ -497,13 +508,22 @@ namespace Notepads.Views.MainPage
         {
             if (NotepadsCore.GetNumberOfOpenedTextEditors() == 0)
             {
-                if (AppSettingsService.IsSessionSnapshotEnabled)
-                {
-                    await SessionManager.SaveSessionAsync(() => { SessionManager.IsBackupEnabled = false; });
-                }
-
                 if (_lastTabMovedToAnotherInstance || AppSettingsService.ExitWhenLastTabClosed)
                 {
+                    if (AppSettingsService.IsSessionSnapshotEnabled)
+                    {
+                        bool saved = await SessionManager.SaveSessionAsync();
+                        if (!saved)
+                        {
+                            NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                            NotepadsCore.OpenNewTextEditor(_defaultNewFileName);
+                            return;
+                        }
+
+                        SessionManager.IsBackupEnabled = false;
+                        SessionManager.StopSessionBackup();
+                    }
+
                     if (!await ApplicationView.GetForCurrentView().TryConsolidateAsync())
                     {
                         AnalyticsService.TrackEvent("FailedToConsolidateOnExit");
@@ -559,6 +579,60 @@ namespace Notepads.Views.MainPage
             {
                 // Do nothing if user doesn't want closing window when last tab closed
                 // And if user is trying to close the last tab and the last tab is a new empty document
+            }
+            else if (AppSettingsService.IsSessionSnapshotEnabled &&
+                     (textEditor.EditingFile != null || textEditor.IsModified || !string.IsNullOrEmpty(textEditor.GetText())))
+            {
+                var file = textEditor.EditingFilePath ?? textEditor.FileNamePlaceholder;
+                var closeAutosaveDialog = new SetCloseAutosaveDialog(
+                    file,
+                    keepAction: async () =>
+                    {
+                        if (!NotepadsCore.GetAllTextEditors().Contains(textEditor))
+                        {
+                            return true;
+                        }
+
+                        if (!await SessionManager.ArchiveTextEditorAsync(textEditor))
+                        {
+                            NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                            return false;
+                        }
+
+                        NotepadsCore.DeleteTextEditor(textEditor);
+                        return true;
+                    },
+                    deleteAction: async () =>
+                    {
+                        if (!NotepadsCore.GetAllTextEditors().Contains(textEditor))
+                        {
+                            return true;
+                        }
+
+                        if (!await SessionManager.PermanentlyDeleteTextEditorAsync(textEditor))
+                        {
+                            NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Autosave_Failed"), 3500);
+                            return false;
+                        }
+
+                        NotepadsCore.DeleteTextEditor(textEditor);
+                        return true;
+                    });
+
+                closeAutosaveDialog.Opened += (s, a) =>
+                {
+                    if (NotepadsCore.GetAllTextEditors().Contains(textEditor))
+                    {
+                        NotepadsCore.SwitchTo(textEditor);
+                    }
+                };
+
+                await DialogManager.OpenDialogAsync(closeAutosaveDialog, awaitPreviousDialog: true);
+
+                if (!closeAutosaveDialog.IsAborted)
+                {
+                    NotepadsCore.FocusOnSelectedTextEditor();
+                }
             }
             else if (!textEditor.IsModified)
             {

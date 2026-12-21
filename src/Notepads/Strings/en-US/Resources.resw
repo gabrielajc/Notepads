@@ -709,4 +709,17 @@
     <value>Warning</value>
     <comment>SessionCorruptionErrorDialog: "Title" display text.</comment>
   </data>
+  <data name="MainMenu_Button_StoredNotes.Text" xml:space="preserve"><value>Stored notes</value></data>
+  <data name="SetCloseAutosaveDialog_Title" xml:space="preserve"><value>Close this tab?</value></data>
+  <data name="SetCloseAutosaveDialog_Content" xml:space="preserve"><value>Keep "{0}" in Stored notes, or permanently delete its autosave data? This does not delete an original file from disk.</value></data>
+  <data name="SetCloseAutosaveDialog_PrimaryButtonText" xml:space="preserve"><value>Keep</value></data>
+  <data name="SetCloseAutosaveDialog_SecondaryButtonText" xml:space="preserve"><value>Delete</value></data>
+  <data name="SetCloseAutosaveDialog_CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ArchivedNotesDialog_Title" xml:space="preserve"><value>Stored notes</value></data>
+  <data name="ArchivedNotesDialog_Empty" xml:space="preserve"><value>There are no stored notes.</value></data>
+  <data name="ArchivedNotesDialog_Instructions" xml:space="preserve"><value>Select a note to reopen it or permanently delete its autosave data.</value></data>
+  <data name="ArchivedNotesDialog_Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="ArchivedNotesDialog_Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="ArchivedNotesDialog_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Autosave_Failed" xml:space="preserve"><value>Autosave failed. The previous complete copy was preserved.</value></data>
 </root>

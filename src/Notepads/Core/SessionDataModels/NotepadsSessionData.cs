@@ -33,4 +33,42 @@ namespace Notepads.Core.SessionDataModels
         // precisar verificar ou inicializar uma referência nula.
         public List<TextEditorSessionDataV1> TextEditors { get; set; } = new List<TextEditorSessionDataV1>();
     }
+
+    /// <summary>
+    /// Version 2 keeps the open window state and notes deliberately closed with
+    /// "Keep" in the same durable index. Keeping both collections in one file
+    /// prevents the backup cleanup from mistaking a kept note for an orphan.
+    /// </summary>
+    internal sealed class NotepadsSessionDataV2
+    {
+        public int Version { get; set; } = 2;
+
+        public long Revision { get; set; }
+
+        public DateTimeOffset SavedAtUtc { get; set; }
+
+        public Guid SelectedTextEditor { get; set; }
+
+        public double TabScrollViewerHorizontalOffset { get; set; }
+
+        public List<TextEditorSessionDataV1> TextEditors { get; set; } = new List<TextEditorSessionDataV1>();
+
+        public List<ArchivedTextEditorSessionDataV2> ArchivedTextEditors { get; set; } = new List<ArchivedTextEditorSessionDataV2>();
+    }
+
+    internal sealed class ArchivedTextEditorSessionDataV2
+    {
+        public DateTimeOffset ArchivedAtUtc { get; set; }
+
+        public TextEditorSessionDataV1 TextEditor { get; set; }
+    }
+
+    internal sealed class ArchivedNoteInfo
+    {
+        public Guid Id { get; set; }
+
+        public string DisplayName { get; set; }
+
+        public DateTimeOffset ArchivedAtUtc { get; set; }
+    }
 }
