@@ -213,6 +213,13 @@ namespace Notepads.Services
             }
         }
 
+        // Store only the identifier. The artwork is part of the app, independent of note backups.
+        public static string EditorPet
+        {
+            get => ApplicationSettingsStore.Read(SettingsKey.EditorPetStr) as string;
+            set => ApplicationSettingsStore.Write(SettingsKey.EditorPetStr, value);
+        }
+
         private static bool _showStatusBar;
 
         public static bool ShowStatusBar

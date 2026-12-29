@@ -722,4 +722,9 @@
   <data name="ArchivedNotesDialog_Delete" xml:space="preserve"><value>Excluir permanentemente</value></data>
   <data name="ArchivedNotesDialog_Close" xml:space="preserve"><value>Fechar</value></data>
   <data name="Autosave_Failed" xml:space="preserve"><value>O salvamento automático falhou. A cópia completa anterior foi preservada.</value></data>
+  <data name="PetMenu.Text" xml:space="preserve"><value>Trocar pet</value></data>
+  <data name="Pet_Tuxedo.Text" xml:space="preserve"><value>Gato</value></data>
+  <data name="Pet_Tabby.Text" xml:space="preserve"><value>Luna</value></data>
+  <data name="Pet_None.Text" xml:space="preserve"><value>Sem pet</value></data>
+  <data name="Pet_SaveFailed" xml:space="preserve"><value>Não foi possível salvar a escolha do pet.</value></data>
 </root>

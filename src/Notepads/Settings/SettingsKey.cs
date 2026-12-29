@@ -16,6 +16,7 @@ namespace Notepads.Settings
 
         // Theme related
         internal static string RequestedThemeStr = "RequestedThemeStr";
+        internal const string EditorPetStr = "EditorPetStr";
         internal static string UseWindowsThemeBool = "UseWindowsThemeBool";
         internal static string AppBackgroundTintOpacityDouble = "AppBackgroundTintOpacityDouble";
         internal static string AppAccentColorHexStr = "AppAccentColorHexStr";

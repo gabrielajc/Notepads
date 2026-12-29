@@ -36,6 +36,8 @@ So here comes the “Notepads” 🎉 (s stands for Sets).
 * Built-in diff viewer (preview your changes).
 * Session snapshot and multi-instances.
 * Crash-resistant autosave and recoverable stored notes. See [autosave behavior and validation](AUTOSAVE.md).
+* Choose a pixel art cat under **☰ → Change pet**. Pick **Gato**, the black-and-white tuxedo, **Luna**, the beige tabby with green eyes, or **No pet**. Windows saves your choice locally for your account, independently of note backups.
+  Both cats follow the mouse inside the window. After 10 seconds without mouse movement, the cat closes its eyes. The letters in `zZZ` float up one at a time, swaying and fading as they rise. Typing lets it sleep. Move the mouse in the editor to wake it.
 
 ![Screenshot Dark](ScreenShots/1.png?raw=true "Dark")
 ![Screenshot Markdown](ScreenShots/2.png?raw=true "Markdown")

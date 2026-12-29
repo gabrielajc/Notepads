@@ -40,6 +40,7 @@ namespace Notepads.Views.MainPage
             MenuPrintButton.Click += async (sender, args) => await PrintAsync(NotepadsCore.GetSelectedTextEditor());
             MenuPrintAllButton.Click += async (sender, args) => await PrintAllAsync(NotepadsCore.GetAllTextEditors());
             MenuSettingsButton.Click += (sender, args) => RootSplitView.IsPaneOpen = true;
+            InitializePet();
 
             if (!App.IsPrimaryInstance)
             {
@@ -68,6 +69,36 @@ namespace Notepads.Views.MainPage
             }
 
             MainMenuButtonFlyout.Opening += MainMenuButtonFlyout_Opening;
+        }
+
+        private void PetItem_Click(object sender, RoutedEventArgs args)
+        {
+            try
+            {
+                AppSettingsService.EditorPet = (string)((ToggleMenuFlyoutItem)sender).Tag;
+            }
+            catch (System.Exception ex)
+            {
+                LoggingService.LogError($"Failed to save pet preference: {ex.Message}");
+                NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("Pet_SaveFailed"), 3500);
+            }
+
+            // A second click on the selected item must leave it checked.
+            UpdatePet();
+        }
+
+        private void UpdatePet()
+        {
+            var options = PetMenu.Items.OfType<ToggleMenuFlyoutItem>();
+            var savedPet = AppSettingsService.EditorPet;
+            // Only the menu can supply an asset name. The first pet is the default.
+            var selected = options.FirstOrDefault(item => (string)item.Tag == savedPet) ?? options.First();
+            foreach (var item in options)
+            {
+                item.IsChecked = item == selected;
+            }
+
+            ShowPet((string)selected.Tag);
         }
 
         private void MainMenuButtonFlyout_Opening(object sender, object e)

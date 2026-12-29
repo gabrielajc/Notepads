@@ -229,6 +229,8 @@
     <Compile Include="Controls\DiffViewer\ScrollViewerSynchronizer.cs" />
     <Compile Include="Controls\DiffViewer\RichTextBlockDiffRenderer.cs" />
     <Compile Include="Views\MainPage\NotepadsMainPage.MainMenu.cs" />
+    <Compile Include="Views\MainPage\NotepadsMainPage.Pet.cs" />
+    <Compile Include="Views\MainPage\PetBehavior.cs" />
     <Compile Include="Views\MainPage\NotepadsMainPage.Notification.cs" />
     <Compile Include="Views\MainPage\NotepadsMainPage.Theme.cs" />
     <Compile Include="Services\FileExtensionProvider.cs" />
@@ -297,6 +299,7 @@
     <Content Include="Assets\*noise*.png" />
     <Content Include="Assets\search_*.png" />
     <Content Include="Assets\FileIcons\*.png" />
+    <Content Include="Assets\Pets\*.png" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Production'">
     <Content Include="Assets\**\*.png" Exclude="Assets\**\*$(DevLabel).png" />

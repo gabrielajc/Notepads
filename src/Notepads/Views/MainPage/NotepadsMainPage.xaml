@@ -22,9 +22,14 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
         <SplitView x:Name="RootSplitView"
                    Grid.Row="0"
+                   Grid.ColumnSpan="2"
                    AllowDrop="True" 
                    IsPaneOpen="False"
                    OpenPaneLength="385"
@@ -196,6 +201,14 @@
                                                 </MenuFlyoutItem.KeyboardAccelerators>
                                             </MenuFlyoutItem>
                                             <MenuFlyoutSeparator x:Name="MenuSettingsSeparator" />
+                                            <MenuFlyoutSubItem x:Name="PetMenu" x:Uid="PetMenu">
+                                                <MenuFlyoutSubItem.Icon>
+                                                    <FontIcon Glyph="&#xE734;"/>
+                                                </MenuFlyoutSubItem.Icon>
+                                                <ToggleMenuFlyoutItem x:Uid="Pet_Tuxedo" Tag="Tuxedo" Click="PetItem_Click"/>
+                                                <ToggleMenuFlyoutItem x:Uid="Pet_Tabby" Tag="Tabby" Click="PetItem_Click"/>
+                                                <ToggleMenuFlyoutItem x:Uid="Pet_None" Tag="None" Click="PetItem_Click"/>
+                                            </MenuFlyoutSubItem>
                                             <MenuFlyoutItem x:Uid="MainMenu_Button_Settings" x:Name="MenuSettingsButton" Icon="Setting">
                                                 <MenuFlyoutItem.KeyboardAccelerators>
                                                     <KeyboardAccelerator Key="F1" IsEnabled="False"/>
@@ -688,6 +701,42 @@
             </Grid>
         </Grid>
 
-        <Canvas Grid.Row="2" x:Name="PrintCanvas" Opacity="0"/>
+        <!-- Both cats use the same 48 x 36 pixel grid. Animate only the eyes and sleep text. -->
+        <Canvas x:Name="PetCanvas" Grid.Row="1" Grid.Column="1"
+                Width="48" Height="36" Margin="4,0,8,0" FlowDirection="LeftToRight"
+                IsHitTestVisible="False" Visibility="Collapsed">
+            <Canvas.Resources>
+                <Style x:Key="SleepLetterStyle" TargetType="TextBlock">
+                    <Setter Property="Opacity" Value="0"/>
+                    <Setter Property="Width" Value="16"/>
+                    <Setter Property="TextAlignment" Value="Center"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseHighBrush}"/>
+                    <Setter Property="IsTextScaleFactorEnabled" Value="False"/>
+                    <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>
+                    <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                </Style>
+            </Canvas.Resources>
+            <Image x:Name="EditorPetImage" Width="48" Height="36"/>
+            <Path x:Name="PetEyeMask" Data="M7,16 h5 v5 h-5 Z M20,16 h5 v5 h-5 Z"/>
+            <Canvas x:Name="OpenEyes">
+                <Path x:Name="Irises" Data="M7,17 h5 v2 h-1 v1 h-3 v-1 h-1 Z M20,17 h5 v2 h-1 v1 h-3 v-1 h-1 Z"/>
+                <Canvas>
+                    <Canvas.RenderTransform>
+                        <TranslateTransform x:Name="PupilOffset"/>
+                    </Canvas.RenderTransform>
+                    <Path Fill="#191824" Data="M8.75,17.5 h1.5 v2 h-1.5 Z M21.75,17.5 h1.5 v2 h-1.5 Z"/>
+                </Canvas>
+            </Canvas>
+            <Path x:Name="ClosedEyes" Visibility="Collapsed"
+                  Data="M7,18 h1 v1 h3 v-1 h1 v1 h-1 v1 h-3 v-1 h-1 Z M20,18 h1 v1 h3 v-1 h1 v1 h-1 v1 h-3 v-1 h-1 Z"/>
+            <Canvas Canvas.Left="8" Canvas.Top="-12">
+                <TextBlock x:Name="SleepFirst" Text="z" FontSize="11" Style="{StaticResource SleepLetterStyle}"/>
+                <TextBlock x:Name="SleepSecond" Text="Z" FontSize="11" Style="{StaticResource SleepLetterStyle}"/>
+                <TextBlock x:Name="SleepThird" Text="Z" FontSize="13" Style="{StaticResource SleepLetterStyle}"/>
+            </Canvas>
+        </Canvas>
+
+        <Canvas Grid.Row="2" Grid.ColumnSpan="2" x:Name="PrintCanvas" Opacity="0"/>
     </Grid>
 </Page>
